@@ -96,6 +96,28 @@ input{width:100%;background:#fff6ea;color:var(--ink);border:2px solid #d9a98f;bo
 @keyframes shake{20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-6px,-3px)}80%{transform:translate(4px,3px)}}
 @keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}@keyframes bolt{0%,30%,60%{opacity:1}15%,45%,100%{opacity:0}}@keyframes sway{to{transform:rotate(-9deg)}}@keyframes chug{to{transform:translateY(1.2px)}}@keyframes tw{50%{opacity:.35}}
 @keyframes pop{from{opacity:0;transform:scale(.3)}}@keyframes pass{from{transform:rotate(-9deg) translateX(-14px)}to{transform:rotate(9deg) translateX(14px)}}@keyframes grow{from{transform:scaleX(0)}}
+/* scenes that react to the game */
+.cut{overflow:hidden;cursor:pointer}.cut .bg,.vig{position:absolute;inset:0}.cut .ttl{position:absolute;left:18px;right:18px;top:calc(26px + env(safe-area-inset-top,0px));text-align:center;z-index:5;animation:rise .3s both}.cut .ttl p{margin-top:8px}
+.cut .me{position:absolute;left:50%;bottom:9%;width:min(52vw,230px);margin-left:max(-26vw,-115px);animation:walk .95s cubic-bezier(.3,.7,.4,1) both}.cut .me .face{animation:step .24s 4 ease-in-out alternate}
+.torch{position:absolute;inset:0;will-change:transform;background:radial-gradient(circle at 50% 50%,transparent 0 6%,rgba(18,4,14,.9) 13%);animation:torch 1.7s cubic-bezier(.4,0,.4,1) both}
+.plan{position:absolute;inset:calc(112px + env(safe-area-inset-top,0px)) 14px calc(96px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px}
+.cell{position:relative;border-radius:16px;overflow:hidden;animation:pop .4s both}.cell>b{position:absolute;left:0;right:0;top:0;background:rgba(30,3,11,.72);padding:7px 6px;text-align:center;font:400 18px/1.1 var(--d);z-index:2}
+.cell>div{position:absolute;inset:36px 4px 6px;display:flex;flex-wrap:wrap;gap:2px 4px;align-content:flex-end;justify-content:center;z-index:2}
+.tok{width:var(--z,62px);text-align:center;font:800 14px/1.1 var(--b);animation:plop .5s cubic-bezier(.3,1.4,.5,1) both;text-shadow:0 1px 4px #000}.tok span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.benched{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;justify-content:center;font-weight:700}.benched .face{width:56px}
+.ring{position:absolute;inset:calc(104px + env(safe-area-inset-top,0px)) 14px calc(20px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 10px;align-content:center;justify-content:center}
+.vt{position:relative;width:var(--z);text-align:center;font-weight:800;font-size:15px;line-height:1.1;transition:opacity .3s,transform .3s}.vt .face{background:var(--paper);border-radius:50%}.vt span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
+.vt u{position:absolute;right:-5px;top:-5px;min-width:32px;height:32px;border-radius:16px;background:var(--red);color:#fff;font:400 20px/32px var(--d);text-decoration:none;opacity:0}.vt.has u{opacity:1}.vt.dim{opacity:.3}.vt.top{transform:scale(1.18)}
+.ball{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px;border-radius:50%;background:#fff;box-shadow:inset -5px -5px 0 #cfe9e8;z-index:6}
+.seatd{position:relative;width:min(66vw,270px)}.seatd .face{background:none!important;border-radius:0!important;width:76%!important;margin:0 auto -17%;position:relative}.reveal .seatd .chair{display:block;width:100%;position:relative}.lamp{position:absolute;left:50%;top:-34vh;width:0;height:36vh;transform-origin:0 0;animation:lamp 1.9s ease-in-out infinite alternate}.lamp::before{content:"";position:absolute;left:-2px;top:0;width:4px;height:78%;background:#2b0d16}.lamp::after{content:"";position:absolute;left:-34px;top:76%;border:34px solid transparent;border-top:0;border-bottom:26px solid #f3b62b}
+.seatd .drop{animation:dropin .55s cubic-bezier(.4,1.5,.5,1) both}
+.cast{position:absolute;inset:0;display:flex;flex-wrap:wrap;gap:4px 8px;align-content:center;justify-content:center;padding:70px 14px 14px;background:radial-gradient(circle at 50% 30%,#8f1a30,#4a0a19 75%)}.cast .tok{text-shadow:none}
+.sneak{position:absolute;bottom:3%;width:40%;animation:sneak 3.4s linear both}.sneak .in3{animation:step .3s infinite ease-in-out alternate}.sneak .wp{position:absolute;right:-34%;bottom:18%;width:62%}
+.jail{position:absolute;left:50%;bottom:5%;width:58%;margin-left:-29%}.jail .bars2{position:absolute;inset:-6% -9% -2%;width:118%;height:108%;animation:clang .4s .5s cubic-bezier(.5,0,.8,.5) both}
+.fly{position:absolute;width:62%;top:16%;animation:fly 3.6s cubic-bezier(.3,.1,.6,1) both}.fly .face{width:46%;margin:0 0 -13% 26%}
+@keyframes walk{from{transform:translateX(-85vw)}}@keyframes step{to{transform:translateY(-10px) rotate(2deg)}}@keyframes torch{0%{transform:translate(90%,-30%) scale(3.2)}45%{transform:translate(-60%,-12%) scale(3.2)}100%{transform:translate(0,18%) scale(3.2)}}
+@keyframes plop{from{opacity:0;transform:translateY(-60vh) rotate(-20deg)}40%{opacity:1}}@keyframes lamp{from{transform:rotate(13deg)}to{transform:rotate(-13deg)}}@keyframes dropin{from{transform:translateY(-70vh)}}
+@keyframes sneak{from{left:-45%}to{left:66%}}@keyframes clang{from{transform:translateY(-130%)}}@keyframes fly{from{transform:translate(-90%,150%) rotate(-16deg)}to{transform:translate(75%,-20%) rotate(-9deg)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -394,6 +416,30 @@ const TICON=[
 ];
 const icon=(t,c)=>`<svg class="ti" viewBox="0 0 24 24" fill="${c||'currentColor'}" aria-hidden="true">${TICON[t]}</svg>`;
 const DOORS=['#c9323a','#1f6b48','#2f5d7c','#8a5a1c'];
+/* ---- scenes that react to the game ---- */
+const PROP={
+ stove:'<path d="M0 0h46v44H0z" fill="#3b3f4a"/><path d="M6 14h34v20H6z" fill="#1c1e25"/><path d="M12 30q4-12 11-12t11 12z" fill="#ff8a3c"/><circle cx="10" cy="7" r="3" fill="#f3b62b"/><circle cx="20" cy="7" r="3" fill="#f3b62b"/><path d="M26-14h18v14H26z" fill="#b9c4c9"/><path d="M22-16h26v4H22z" fill="#8e9ba1"/>',
+ books:'<path d="M0-60h50V44H0z" fill="#5a3520"/><path d="M4-55h42v26H4zM4-24h42V2H4zM4 7h42v30H4z" fill="#2d170d"/><g><path d="M7-51h6v22H7zM22-49h7v20h-7zM8-20h7V2H8zM30-19h6V2h-6zM9 12h8v25H9z" fill="#e0322f"/><path d="M14-47h7v18h-7zM37-19h6V2h-6zM18 15h6v22h-6z" fill="#f3b62b"/><path d="M31-51h6v22h-6zM16-18h12V2H16zM27 11h9v26h-9z" fill="#2f9e86"/></g>',
+ plant:'<path d="M12 20h24l-4 24H16z" fill="#c4603a"/><g fill="#2f9e62"><path d="M24 22Q-6 12-4-22 22-14 24 22zM24 22q30-10 28-44Q26-14 24 22zM24 20Q8-20 24-46 40-20 24 20z"/></g><circle cx="24" cy="-20" r="5" fill="#e0322f"/>',
+ crate:'<path d="M0 6h42v38H0z" fill="#9a6535"/><path d="M0 6h42v7H0zM0 37h42v7H0z" fill="#7a4c24"/><path d="M4 13l34 24M38 13L4 37" stroke="#7a4c24" stroke-width="5"/><path d="M8-20h28V6H8z" fill="#c9323a"/><path d="M19-20h6V6h-6z" fill="#ffe9d2"/><path d="M22-20q-14-14-12 0zM22-20q14-14 12 0z" fill="#ffe9d2"/>',
+ table:'<path d="M-4 8h70v8H-4z" fill="#ffe9d2"/><path d="M-4 16h70l-5 14H1z" fill="#e8c9ac"/><path d="M4 30h5v14H4zM53 30h5v14h-5z" fill="#5a3520"/><path d="M24-2h16v10H24z" fill="#b9c4c9"/><path d="M28-14h3V-2h-3zM36-10h3v8h-3z" fill="#fff"/><path d="M29.500-20q4 5 0 7-4-2 0-7zM37.500-16q4 5 0 7-4-2 0-7z" fill="#f3b62b"/>',
+ mirror:'<ellipse cx="25" cy="-14" rx="24" ry="32" fill="#f3b62b"/><ellipse cx="25" cy="-14" rx="19" ry="27" fill="#a9dfe0"/><path d="M14-26l16-12M12-10l26-20" stroke="#fff" stroke-width="3"/><path d="M-2 18h54v7H-2zM2 25h5v19H2zM43 25h5v19h-5z" fill="#7a3f1f"/>',
+ piano:'<path d="M0-26h66V44H0z" fill="#231a22"/><path d="M-4 8h74v9H-4z" fill="#fff"/><g fill="#231a22">'+[2,9,20,27,34,45,52,63].map(x=>`<path d="M${x} 8h4v5h-4z"/>`).join('')+'</g><path d="M10-20h46V0H10z" fill="#ffe9d2"/><path d="M16-12h34M16-6h26" stroke="#231a22" stroke-width="2"/>',
+ bunk:'<path d="M0-56h70v5H0zM0-14h70v8H0zM0 26h70v8H0zM0-56h5V44H0zM65-56h5V44h-5z" fill="#5a3520"/><path d="M5-24h60v10H5zM5 16h60v10H5z" fill="#ffe9d2"/><path d="M26-26h39v12H26zM26 14h39v12H26z" fill="#2f5d7c"/>',
+ boiler:'<circle cx="34" cy="8" r="35" fill="#4a4048"/><circle cx="34" cy="14" r="17" fill="#1c0f14"/><path d="M22 24q2-20 12-26 12 8 12 26z" fill="#ff8a3c"/><path d="M29 24q0-10 5-14 6 5 6 14z" fill="#f3b62b"/><circle cx="34" cy="-15" r="7" fill="#ffe9d2"/><path d="M34-15l4-4" stroke="#e0322f" stroke-width="2"/><path d="M28-70h12v44H28z" fill="#4a4048"/>',
+ rack:'<path d="M0-44h64v4H0zM2-44h4v88H2zM58-44h4v88h-4z" fill="#b9c4c9"/><path d="M10-38h14l5 50H6z" fill="#c9323a"/><path d="M28-38h12l4 42H24z" fill="#7b3f8c"/><path d="M44-38h11l3 52H40z" fill="#2a8c8c"/>',
+ window:'<path d="M0-60h44v46H0z" fill="#ffe9d2"/><path d="M4-56h16v17H4zM24-56h16v17H24zM4-35h16v17H4zM24-35h16v17H24z" fill="#184b57"/><g fill="#fff"><circle cx="10" cy="-48" r="1.800"/><circle cx="33" cy="-44" r="1.800"/><circle cx="13" cy="-27" r="1.800"/><circle cx="31" cy="-26" r="1.800"/></g><path d="M-3-14h50v5H-3z" fill="#fff"/>',
+ rail:'<path d="M-90 2h260v6H-90z" fill="#8e9ba1"/><g fill="#8e9ba1">'+[-80,-44,-8,28,64,100,136].map(x=>`<path d="M${x} 2h4v42h-4z"/>`).join('')+'</g><path d="M8-90h3V-30H8z" fill="#c9a36a"/><path d="M-4-30h27l4 30H-8z" fill="#c9a36a"/>'
+};
+const ROOMS=[
+ [['#8a2b2f','#5a3520',['window',20],['stove',84],['table',128]],['#274a63','#3a2418',['books',14],['books',70],['table',126]],['#1f6b58','#4a5a3a',['plant',14],['window',74],['plant',136]],['#6b4524','#3a2414',['window',78],['crate',18],['crate',140]]],
+ [['#8a2b2f','#4a2418',['window',16],['table',66],['window',146]],['#1f6b48','#3a2414',['crate',14],['crate',66],['crate',140]],['#274a63','#3a2418',['bunk',12],['window',88],['mirror',142]],['#5a4636','#2a2024',['boiler',22],['window',92],['crate',146]]],
+ [['#7a2a4c','#5a3520',['mirror',18],['rack',84],['crate',154]],['#234a3e','#2a1a14',['piano',18],['books',100],['plant',154]],['#274a63','#3a2418',['crate',12],['rack',64],['crate',148]],['#3a2440','#1c1220',['rail',60],['window',140]]]
+];
+const roomArt=(k,r)=>{const [w,f,...ps]=ROOMS[k][r];return `<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" class="art" aria-hidden="true"><path d="M-100-200h400v600h-400z" fill="${f}"/><path d="M-100-200h400v350h-400z" fill="${w}"/><g fill="#000" opacity=".1"><path d="M0-200h20v350H0zM40-200h20v350H40zM80-200h20v350H80zM120-200h20v350h-20zM160-200h20v350h-20z"/></g><path d="M-100 146h400v7h-400z" fill="#000" opacity=".25"/>${ps.map(([p,x])=>`<g transform="translate(${x} 108)">${PROP[p]}</g>`).join('')}</svg>`};
+const CHAIR='<svg viewBox="0 0 200 110" class="chair" aria-hidden="true"><path d="M52 0h96v66H52z" fill="#5a3520"/><path d="M62 8h76v50H62z" fill="#74482a"/><path d="M40 60h120v16H40z" fill="#8f4d27"/><path d="M46 76h13v34H46zM141 76h13v34h-13z" fill="#5a3520"/><path d="M44 30q56 26 112 0M44 48q56 26 112 0" stroke="#f3b62b" stroke-width="6" fill="none" stroke-dasharray="3 6" stroke-linecap="round"/></svg>';
+const BARS='<svg viewBox="0 0 100 100" class="bars2" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h100v7H0zM0 93h100v7H0z" fill="#231a22"/><g fill="#3b3f4a">'+[4,23,42,61,80].map(x=>`<path d="M${x+4} 0h7v100h-7z"/>`).join('')+'</g></svg>';
+const SLEIGH='<svg viewBox="0 0 160 70" aria-hidden="true"><path d="M20 20q0 26 26 28h70q26 0 28-30-10 12-26 12H60q-18 0-22-20z" fill="#c9323a"/><path d="M20 20q0 26 26 28h70q10 0 16-5-50 4-84-3-20-4-28-20z" fill="#8f1a30"/><path d="M40 48v10M112 48v10M18 58h112q18 0 20-14" stroke="#f3b62b" stroke-width="5" fill="none" stroke-linecap="round"/></svg>';
 
 
 /* ---- helpers ---- */
@@ -408,9 +454,9 @@ document.addEventListener('pointerdown',au);
 function tone(f,d,type='triangle',v=.14,at=0,to){if(mute||!au())return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
 function noise(d,v,f){if(mute||!au())return;const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length)**2;const s=ac.createBufferSource(),l=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;l.type='lowpass';l.frequency.value=f;g.gain.value=v;s.connect(l).connect(g).connect(ac.destination);s.start()}
 const SFX={tap:()=>tone(620,.06,'square',.03),thud:()=>{tone(120,.35,'sine',.5,0,40);noise(.2,.4,500)},thunder:()=>noise(1.4,.9,260),creak:()=>tone(180,.4,'sawtooth',.05,0,340),
- bells:()=>[0,.1,.2,.32].forEach((t,i)=>tone([1318,1568,1318,2093][i],.35,'triangle',.1,t)),sting:()=>[220,261,311,440].forEach((f,i)=>tone(f,1.3,'sawtooth',.05,i*.03)),roll:()=>noise(.09,.25,900),tick:()=>tone(900,.03,'square',.03)};
+ bells:()=>[0,.1,.2,.32].forEach((t,i)=>tone([1318,1568,1318,2093][i],.35,'triangle',.1,t)),sting:()=>[220,261,311,440].forEach((f,i)=>tone(f,1.3,'sawtooth',.05,i*.03)),roll:()=>noise(.09,.25,900),tick:()=>tone(900,.03,'square',.03),step:()=>noise(.07,.3,380),find:()=>{tone(784,.12,'triangle',.1);tone(1175,.25,'triangle',.1,.1)},plop:()=>tone(300,.12,'sine',.16,0,620),throw:()=>tone(500,.2,'sine',.05,0,980),splat:()=>noise(.13,.5,1500)};
 const shake=()=>{app.classList.remove('shake');void app.offsetWidth;app.classList.add('shake');const o=$('.ov');if(o){o.classList.remove('shake');void o.offsetWidth;o.classList.add('shake')}try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}};
-const flash=()=>{if(!calm)$('#flash').animate([{opacity:.85},{opacity:0},{opacity:.5},{opacity:0}],{duration:420})};
+const flash=()=>{if(!calm)$('#flash').animate([{opacity:.7},{opacity:0}],{duration:420,easing:'ease-out'})};
 let tT;function toast(t){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');document.body.append(e)}e.textContent=t;clearTimeout(tT);tT=setTimeout(()=>e.remove(),3000)}
 async function wake(){try{await navigator.wakeLock.request('screen')}catch(e){}}
 
@@ -460,7 +506,7 @@ function showSlide(){
   if(story.i>=story.slides.length){const d=story.done;story=null;d&&d();draw();return}
   const [kind,raw,fx]=story.slides[story.i],t=fill(raw),o=document.createElement('div');
   o.className='ov story'+(fx==='thunder'?' fxl':'');
-  o.innerHTML=`<div class="pic"><div>${scene(V.kase,kind,V.weapon)}</div></div><div class="txt"><p aria-label="${esc(t)}"></p>
+  o.innerHTML=`<div class="pic"><div>${typeof kind==='function'?kind():scene(V.kase,kind,V.weapon)}</div></div><div class="txt"><p aria-label="${esc(t)}"></p>
    <div class="row"><div class="dots">${story.slides.map((_,i)=>`<i class="${i<=story.i?'on':''}"></i>`).join('')}</div><button class="link fix" id="skip">Skip</button><button class="btn fix" id="nx" style="width:auto">Next</button></div></div>`;
   document.body.append(o);
   if(fx==='thunder'){flash();SFX.thunder()}if(fx==='thud'){setTimeout(()=>{SFX.thud();shake()},180)}if(fx==='stamp')SFX.bells();
@@ -469,6 +515,48 @@ function showSlide(){
   iv=setInterval(()=>{n+=2;if(n>=t.length){n=t.length;clearInterval(iv)}put()},22);
   const nx=()=>{if(n<t.length){n=t.length;clearInterval(iv);put();return}SFX.tap();clearInterval(iv);story.i++;showSlide()};
   o.onclick=nx;o.querySelector('#skip').onclick=e=>{e.stopPropagation();clearInterval(iv);story.i=story.slides.length;showSlide()};
+}
+/* A short scene over the game. Tap to skip it. */
+function cut(html,ms,go){return new Promise(res=>{const o=document.createElement('div');o.className='ov cut';o.innerHTML=html;document.body.append(o);let d=0;const end=()=>{if(d)return;d=1;clearTimeout(t);o.remove();res()};const t=setTimeout(end,calm?Math.min(ms,1400):ms);o.onclick=end;go&&go(o,end)})}
+const at=(o,ms,f)=>setTimeout(()=>{if(o.isConnected)f()},ms);
+const token=(i,d,z)=>{const p=V.players[i];return `<div class="tok" style="--z:${z}px;animation-delay:${d}s">${face(p.char,p.traits[2])}<span>${esc(p.name)}</span></div>`};
+const roomCut=(i,r)=>{const p=V.players[i];return cut(`<div class="bg">${roomArt(V.kase,r)}</div><div class="torch"></div><div class="me">${face(p.char,p.traits[2])}</div><div class="ttl"><h1>${kase().rooms[r]}</h1></div>`,1700,o=>{for(let k=0;k<4;k++)at(o,k*230,SFX.step);at(o,1250,SFX.find)})};
+/* Everyone drops into the room they really searched. */
+const mapCut=()=>{const l=V.visits[V.visits.length-1],K=kase(),n=V.players.length;let k=0;const step=Math.min(.24,2/n);
+  return cut(`<div class="ttl"><h2>Everybody searches</h2></div><div class="plan">${K.rooms.map((r,x)=>{const w=V.players.map((_,i)=>i).filter(i=>l.search[i]===x),z=w.length>6?42:w.length>4?50:w.length>2?58:72;return `<div class="cell" style="animation-delay:${x*.07}s"><div class="bg" style="position:absolute;inset:0;display:block;z-index:0">${roomArt(V.kase,x)}</div><b>${r}</b><div>${w.map(i=>token(i,.4+step*k++,z)).join('')}</div></div>`}).join('')}</div>${l.hot!=null?`<div class="benched">${face(V.players[l.hot].char,V.players[l.hot].traits[2])}<span>${esc(nm(l.hot))} is stuck in the hot seat</span></div>`:''}`,1900+k*step*1000+600,o=>{for(let q=0;q<k;q++)at(o,600+q*step*1000,SFX.plop)})};
+/* Every vote is a snowball thrown by the person who cast it. */
+const voteCut=()=>{const vs=Object.entries(V.lastVotes||{}).map(([a,b])=>[+a,b]),n=V.players.length,z=n>9?70:n>6?82:94,gap=Math.min(420,3400/Math.max(1,vs.length)),end=700+vs.length*gap;
+  return cut(`<div class="ttl"><h2>${V.phase==='over'?'The final vote':'The votes are in'}</h2></div><div class="ring">${V.players.map((p,i)=>`<div class="vt" data-v="${i}" style="--z:${z}px">${face(p.char,p.traits[2])}<u>0</u><span>${esc(p.name)}</span></div>`).join('')}</div>`,end+1500,o=>{
+    const c={},el=i=>o.querySelector(`[data-v="${i}"]`),mid=i=>{const b=el(i).getBoundingClientRect();return[b.left+b.width/2,b.top+b.width/2]};
+    const hit=t=>{c[t]=(c[t]||0)+1;const e=el(t);e.classList.add('has');e.querySelector('u').textContent=c[t];if(!calm)e.querySelector('.face').animate([{transform:'none'},{transform:'scale(.86) rotate(7deg)'},{transform:'none'}],{duration:230});SFX.splat()};
+    vs.forEach(([a,t],k)=>at(o,calm?0:500+k*gap,()=>{if(calm)return hit(t);const [x,y]=mid(a),[X,Y]=mid(t),b=document.createElement('div');b.className='ball';o.append(b);SFX.throw();
+      b.animate([{transform:`translate(${x}px,${y}px) scale(.5)`},{transform:`translate(${(x+X)/2}px,${Math.min(y,Y)-70}px) scale(1.25)`,easing:'ease-in'},{transform:`translate(${X}px,${Y}px) scale(1)`}],{duration:380}).onfinish=()=>{b.remove();if(o.isConnected)hit(t)}}));
+    at(o,calm?100:end+420,()=>{const mx=Math.max(0,...Object.values(c));V.players.forEach((_,i)=>el(i).classList.add(mx&&c[i]===mx?'top':'dim'));SFX.roll()});
+  })};
+function hotSeat(h,sub,cls,done){const p=V.players[h],o=document.createElement('div');o.className='ov reveal '+cls;
+  o.innerHTML=`<div class="seatd"><div class="lamp"></div><div class="drop">${face(p.char,p.traits[2])}</div>${CHAIR}</div><h1>${esc(p.name)}</h1><p>${sub}</p><button class="btn" id="ok">Go on</button>`;document.body.append(o);
+  setTimeout(()=>{SFX.thud();SFX.sting();shake()},calm?0:300);o.querySelector('#ok').onclick=()=>{o.remove();SFX.tap();done&&done();draw()}}
+/* Story lines written from what the table just did. Public facts only, so nothing here is a hint. */
+const castPic=()=>`<div class="cast">${V.players.map((_,i)=>token(i,.1+i*.11,V.players.length>9?64:V.players.length>6?78:96)).join('')}</div>`;
+const roomPic=(r,w)=>()=>`<div style="position:relative;height:100%">${roomArt(V.kase,r)}<div class="cast" style="background:none;align-content:flex-end;padding-bottom:6%">${w.map((i,k)=>token(i,.15+k*.15,w.length>4?70:w.length>2?92:124)).join('')}</div></div>`;
+const seatPic=h=>()=>`<div style="height:100%;background:#a5161c;display:flex;align-items:flex-end;justify-content:center;overflow:hidden"><div class="seatd" style="width:min(70%,34vh)"><div class="lamp"></div>${face(V.players[h].char,V.players[h].traits[2])}${CHAIR}</div></div>`;
+function gossip(){
+  const l=V.visits[V.visits.length-1],R=kase().rooms,by=R.map((_,x)=>V.players.map((_,i)=>i).filter(i=>l.search[i]===x)),out=[],pick=V.game+V.round;
+  if(V.hot!=null)out.push([seatPic(V.hot),[`${nm(V.hot)} is tied to a chair with tinsel. The cat sits down across from them and does not blink.`,`${nm(V.hot)} is still in the hot seat. "I want a lawyer," they say. "And a cookie."`][V.round%2],'thud']);
+  const solo=R.map((_,x)=>x).filter(x=>by[x].length===1),duo=R.map((_,x)=>x).filter(x=>by[x].length>1);
+  const useSolo=solo.length&&(V.round===2||!duo.length),src=useSolo?solo:duo;
+  if(src.length){const x=src[pick%src.length],w=by[x];out.push([roomPic(x,w),useSolo?`"${nm(w[0])} was all alone in the ${R[x].toLowerCase()}," says Bells. "So we only have their word for it."`:`"${list(w.map(nm))} were all in the ${R[x].toLowerCase()} together," says Bells. "So their stories had better match."`.replace(w.length===2?'were all in':'\u0000',w.length===2?'were both in':'')])}
+  return out;
+}
+/* The ending is a replay of this game: who did it, where they planted fakes, who walked into them. */
+function ending(good){
+  const k=V.killer,n=nm(k),kp=V.players[k],K=kase(),f=m=>face(kp.char,kp.traits[2],m),bad=i=>i===k||V.helpers.includes(i),s=[];
+  s.push([()=>`<div style="position:relative;height:100%">${scene(V.kase,'dark',V.weapon)}<div class="sneak"><div class="in3">${f('evil')}<svg class="wp" viewBox="0 0 120 76">${WART[V.weapon]}</svg></div></div></div>`,`${good?`"Fine. It was me," says ${n}.`:`A week later, a postcard arrives. "It was me," writes ${n}.`} ${fill(CHARS[kp.char].m)} So they ${fill(K.how)}.`,'thunder']);
+  const best=V.truth.map(l=>{const r=l.clues.findIndex(c=>c.fake);return{l,r,w:r<0?[]:V.players.map((_,i)=>i).filter(i=>l.search[i]===r&&!bad(i))}}).sort((a,b)=>b.w.length-a.w.length)[0];
+  if(best&&best.w.length)s.push([roomPic(best.r,best.w),`In round ${best.l.round}, ${n} hid a fake clue in the ${K.rooms[best.r].toLowerCase()}. ${list(best.w.map(nm))} walked right into it.`,'thud']);
+  if(V.helpers.length)s.push([()=>`<div class="cast" style="background:radial-gradient(circle at 50% 40%,#a13f12,#4a0a19 75%)">${[k,...V.helpers].map((i,q)=>token(i,.1+q*.4,120)).join('')}</div>`,`And ${list(V.helpers.map(nm))} knew the whole time.`,'thud']);
+  s.push([()=>good?`<div style="position:relative;height:100%;background:#9aa7ac;overflow:hidden"><div class="jail">${f('')}${BARS}</div></div>`:`<div style="position:relative;height:100%;overflow:hidden">${scene(V.kase,'out',V.weapon)}<div class="fly">${f('evil')}${SLEIGH}</div></div>`,fill(good?K.caught:K.away,n),good?'thud':'stamp']);
+  return s;
 }
 /* Quick flicker through faces, then land. */
 function spotlight(idx,html,cls,done,snd){
@@ -489,22 +577,23 @@ function events(){
   const id=(one()?'one':V.code)+V.game,s=seen[id]=seen[id]||{};
   const once=k=>{if(s[k])return false;s[k]=1;const ks=Object.keys(seen);if(ks.length>12)delete seen[ks[0]];LS.set('seen',seen);return true};
   const K=kase();
-  if(V.phase==='roles'&&once('r1'))return playStory(K.open);
-  if(V.phase==='search'&&V.round===2&&once('r2'))return playStory(K.mid);
-  if(V.phase==='search'&&V.round===3&&once('r3'))return playStory(K.end);
+  if(V.phase==='roles'&&once('r1'))return playStory([K.open[0],[castPic,`Tonight's guests: ${list(V.players.map(p=>p.name))}. Everyone dressed up. Everyone brought a grudge.`],...K.open.slice(1)]);
+  if(V.phase==='search'&&V.round===2&&once('r2'))return playStory([K.mid[0],...gossip(),...K.mid.slice(1)]);
+  if(V.phase==='search'&&V.round===3&&once('r3'))return playStory([K.end[0],...gossip(),...K.end.slice(1)]);
+  if(V.phase==='talk'&&once('m'+V.round))return void mapCut().then(draw);
   if(V.phase==='hot'&&once('h'+V.round)){
     const h=V.hot;
-    return h==null?spotlight(null,`<h1>It's a tie</h1><p>${esc(list(V.tied.map(nm)))} glare at each other. The cat knocks over the tree. Nobody ends up in the hot seat.</p>`,'',null,SFX.thud)
-     :spotlight(h,`<h1>${esc(nm(h))}</h1><p>You're in the hot seat. Empty your pockets.</p>`,'bad',null,SFX.sting);
+    return void voteCut().then(()=>{if(!V||V.phase!=='hot')return draw();h==null?spotlight(null,`<h1>It's a tie</h1><p>${esc(list(V.tied.map(nm)))} glare at each other. The cat knocks over the tree. Nobody ends up in the hot seat.</p>`,'',null,SFX.thud)
+     :hotSeat(h,"You're in the hot seat. Empty your pockets.",'bad')});
   }
   if(V.phase==='over'&&once('o')){
     const c=V.caught,k=V.killer,good=V.win==='D',kp=V.players[k];
     const fin=()=>{const o=document.createElement('div');o.className='ov reveal '+(good?'good':'bad');
       o.innerHTML=`<div class="pop">${face(kp.char,kp.traits[2],good?'x':'evil')}</div><h1>${good?'Case closed':'The murderer got away'}</h1><p><b>${esc(nm(k))}</b>, playing ${esc(CHARS[kp.char].n)}, did it.</p><button class="btn" id="ok">Hear the confession</button>`;
       document.body.append(o);(good?SFX.bells:SFX.sting)();shake();
-      o.querySelector('#ok').onclick=()=>{o.remove();const n=nm(k);playStory([['body',(good?`"Fine. It was me," says ${n}. `:`A week later, a postcard arrives. "It was me," writes ${n}. `)+fill(CHARS[kp.char].m)],['dark',cap(n)+' '+fill(K.how)+'.','thunder'],['out',fill(good?K.caught:K.away,n)]])}};
-    return c==null?spotlight(null,`<h1>No verdict</h1><p>The vote is tied between ${esc(list(V.tied.map(nm)))||'nobody'}. While everyone argues, a door quietly closes.</p>`,'',fin,SFX.thud)
-      :spotlight(c,`<h1>${esc(nm(c))}</h1><p>The table has made its choice. Is it the murderer?</p>`,'',fin,SFX.sting);
+      o.querySelector('#ok').onclick=()=>{o.remove();playStory(ending(good))}};
+    return void voteCut().then(()=>{if(!V||V.phase!=='over')return draw();c==null?spotlight(null,`<h1>No verdict</h1><p>The vote is tied between ${esc(list(V.tied.map(nm)))||'nobody'}. While everyone argues, a door quietly closes.</p>`,'',fin,SFX.thud)
+      :hotSeat(c,'The table has made its choice. Is it the murderer?','',fin)});
   }
 }
 
@@ -619,7 +708,7 @@ const second=v=>v.role==='K'?['Who do you want to frame?','Your fake clue next s
 function roleTurn(v){
   if(step===0){
     set('role'+who(),`<button class="flip ${flipped?'on':''}" id="fl" aria-label="Flip your card"><div><div class="side front"><h2>${esc(nm(who()))}<br>Tap to flip</h2><p style="background:var(--spruce);padding:4px 10px;border-radius:8px">Make sure nobody can see</p></div>${roleBack(v).replace('style="transform:none"','')}</div></button><div class="push"><button class="btn" id="ok" ${flipped?'':'disabled'}>I've got it</button></div>`);
-    on('fl',e=>{if(flipped)return;flipped=true;e.classList.add('on');$('#ok').disabled=false;v.role==='D'?SFX.bells():SFX.sting()});
+    on('fl',e=>{if(flipped)return;flipped=true;e.classList.add('on');$('#ok').disabled=false;SFX.bells()});
     on('ok',()=>{step=1;draw()});
   }else{
     const s=second(v);set('rolep'+who(),suspectPick(v,...s));bindPick(i=>sel=i);
@@ -635,6 +724,7 @@ function searchTurn(v){
     try{await send('search',{room:r});await wait;
       const c=(one()?view(G,w):V).notes.find(x=>x.round===rd);
       if(c){const fl=FLAVOR[TKEYS[c.t]][(rd+r)%3];let first=true;
+        after=()=>{};await roomCut(w,r);
         after=()=>{set('clue'+w+rd,`<h2>${K.rooms[r]}</h2><div class="clue ${first?'slam':''} ${c.fake?'fake':''}">${icon(c.t,c.t===2&&c.pos?SCARF[c.v]:'')}<p>${fl}</p><p class="big">${clueText(c)}</p><span class="stamp">${c.fake?'Your fake':'Evidence'}</span></div><p style="margin-top:12px">${c.fake?'Anyone else who searches here sees this too.':v.role==='D'?'Anyone else in this room sees the same thing.':'This one is real. Tell the table whatever you like.'}</p>${doneBtn()}`);if(first){SFX.thud();first=false}on('dn',next)}}
     }catch(e){toast(e.message)}
     delete m.dataset.lock;draw();
