@@ -96,8 +96,15 @@ input{width:100%;background:#fff6ea;color:var(--ink);border:2px solid #d9a98f;bo
 @keyframes shake{20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-6px,-3px)}80%{transform:translate(4px,3px)}}
 @keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}@keyframes bolt{0%,30%,60%{opacity:1}15%,45%,100%{opacity:0}}@keyframes sway{to{transform:rotate(-9deg)}}@keyframes chug{to{transform:translateY(1.2px)}}@keyframes tw{50%{opacity:.35}}
 @keyframes pop{from{opacity:0;transform:scale(.3)}}@keyframes pass{from{transform:rotate(-9deg) translateX(-14px)}to{transform:rotate(9deg) translateX(14px)}}@keyframes grow{from{transform:scaleX(0)}}
+/* trial */
+.sheet>div>*{flex:none}.note{color:var(--ink)}
+.dock{position:relative;margin:0 -18px;padding:52px 18px 0;background:radial-gradient(circle at 50% 40%,#a5161c,transparent 72%);display:flex;flex-direction:column;align-items:center;overflow:hidden}.dock .seatd{width:min(50vw,210px)}.dock .seatd .chair{display:block;width:100%;position:relative}.dock .lamp{top:-90px;height:120px}
+.say{background:var(--paper);color:var(--ink);border-radius:18px;padding:16px 18px;font:400 23px/1.18 var(--d);text-align:center;position:relative}.say.new{animation:slam .35s cubic-bezier(.3,1.5,.5,1) both}.say::before{content:"";position:absolute;top:-19px;left:50%;margin-left:-11px;border:11px solid transparent;border-bottom-color:var(--paper)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn.free{background:#2f9e62;color:#fff;box-shadow:0 5px 0 #14573a}.btn.free:active{box-shadow:none}.btn.pick{outline:4px solid #fff;outline-offset:2px}
+.opts{display:flex;flex-direction:column;gap:10px}.opts .btn{font:700 18px/1.2 var(--b);text-align:left}.opts.tight{display:grid;grid-template-columns:repeat(3,1fr)}.opts.tight .btn{font-size:16px;text-align:center;padding:8px 6px}.opts.tight .names2{grid-column:1/-1;order:9;justify-content:center}.names2{display:flex;flex-wrap:wrap;gap:8px}.names2 button{border:0;background:var(--paper);color:var(--ink);font-weight:800;border-radius:22px;min-height:46px;padding:6px 15px}.names2 button.on{background:var(--ice)}
+.walk{animation:walkout 2.2s .5s ease-in both}@keyframes walkout{20%{transform:translateX(-12px)}to{transform:translateX(110vw)}}
 /* scenes that react to the game */
-.cut{overflow:hidden;cursor:pointer}.cut .bg,.vig{position:absolute;inset:0}.cut .ttl{position:absolute;left:18px;right:18px;top:calc(26px + env(safe-area-inset-top,0px));text-align:center;z-index:5;animation:rise .3s both}.cut .ttl p{margin-top:8px}
+.cut{overflow:hidden;cursor:pointer}.intro .ttl{background:rgba(30,3,11,.6);border-radius:18px;padding:16px 10px}.intro .bg{background:linear-gradient(#5c0f20 50%,#8f1a30 50%);display:flex;align-items:center}.intro .bg svg{height:auto}.cut .bg,.vig{position:absolute;inset:0}.cut .ttl{position:absolute;left:18px;right:18px;top:calc(26px + env(safe-area-inset-top,0px));text-align:center;z-index:5;animation:rise .3s both}.cut .ttl p{margin-top:8px}
 .cut .me{position:absolute;left:50%;bottom:9%;width:min(52vw,230px);margin-left:max(-26vw,-115px);animation:walk .95s cubic-bezier(.3,.7,.4,1) both}.cut .me .face{animation:step .24s 4 ease-in-out alternate}
 .torch{position:absolute;inset:0;will-change:transform;background:radial-gradient(circle at 50% 50%,transparent 0 6%,rgba(18,4,14,.9) 13%);animation:torch 1.7s cubic-bezier(.4,0,.4,1) both}
 .plan{position:absolute;inset:calc(112px + env(safe-area-inset-top,0px)) 14px calc(96px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px}
@@ -127,7 +134,7 @@ input{width:100%;background:#fff6ea;color:var(--ink);border:2px solid #d9a98f;bo
 <div id="flash"></div>
 <script>
 {
-const SERVER='https://mdrbpdqkzoshjuykftit.supabase.co/functions/v1/mystery',KEY='sb_publishable_1bvUXwi9XAPQ8-DqCRyLkg_wIcteYs9',PHONE_LINK='https://sacradesthesilent.github.io/mistletoe';
+const SERVER='https://mdrbpdqkzoshjuykftit.supabase.co/functions/v1/mystery2',KEY='sb_publishable_1bvUXwi9XAPQ8-DqCRyLkg_wIcteYs9',PHONE_LINK='https://sacradesthesilent.github.io/mistletoe';
 /* Rules engine. The same code runs on the page (one shared phone) and on the server (everyone on their own phone). */
 const TRAITS={scent:['peppermint','cinnamon','pine'],shoes:['boots','slippers','ice skates'],scarf:['red','green','gold']};
 const TKEYS=['scent','shoes','scarf'];
@@ -159,6 +166,8 @@ function dealTraits(n){
   }
   return best;
 }
+/* Small tables compare notes easily, so the murderer gets more help there. */
+function fakesFor(n,r){return n<=6&&r===2?2:1}
 function helpersFor(n){return n>=11?2:n>=7?1:0}
 function start(g){
   const n=g.players.length;
@@ -170,6 +179,8 @@ function start(g){
   g.players.forEach((p,i)=>{p.char=chars[i];p.traits=tr[i]});
   g.killer=order[0];g.helpers=order.slice(1,1+helpersFor(n));
   g.acted=[];g.pick={};g.search={};g.log=[];g.votes={};g.hot=null;g.hotLog=[];g.voteLog=[];g.trust={};g.frame=null;g.caught=null;g.fact=null;
+  g.frame=shuffle(order.slice(1+helpersFor(n)))[0];
+  g.rules=2;g.plot=null;g.trial=null;g.via=null;g.freed=[];g.acquit=[];
 }
 function makeClues(g){
   const k=g.players[g.killer].traits,r=g.round,out=[];
@@ -177,16 +188,18 @@ function makeClues(g){
   TKEYS.forEach((_,t)=>{if(r===3)pool.push({t,v:k[t],pos:true});else[0,1,2].forEach(v=>{if(v!==k[t])pool.push({t,v,pos:false})})});
   let p=shuffle(pool);while(p.length<4)p=p.concat(shuffle(pool));
   for(let i=0;i<4;i++)out.push({...p[i],fake:false});
-  /* The murderer's planted clue: rules the murderer out, or points at the person they framed. */
-  if(g.hot!==g.killer&&g.frame!=null){
-    const f=g.players[g.frame].traits,diff=shuffle([0,1,2].filter(t=>f[t]!==k[t]));
-    const t=diff.length?diff[0]:rnd(3),room=rnd(4);
-    out[room]=r===3?{t,v:diff.length?f[t]:(k[t]+1)%3,pos:true,fake:true}:{t,v:k[t],pos:false,fake:true};
+  /* Planted clues rule the murderer out, or point at the person they framed. Two in a round back each other up. */
+  if(g.frame!=null&&(g.rules===2||g.hot!==g.killer)){
+    const f=g.players[g.frame].traits,diff=shuffle([0,1,2].filter(t=>f[t]!==k[t])),first=g.plot??rnd(4);
+    const rooms=[first,...shuffle([0,1,2,3].filter(x=>x!==first))].slice(0,g.rules===2?fakesFor(g.players.length,r):1);
+    rooms.forEach((room,q)=>{const t=diff.length?diff[q%diff.length]:rnd(3);
+      out[room]=r===3?{t,v:diff.length?f[t]:(k[t]+1)%3,pos:true,fake:true}:{t,v:k[t],pos:false,fake:true}});
   }
+  g.plot=null;
   return out;
 }
-const active=g=>g.players.map((_,i)=>i).filter(i=>!(g.phase==='search'&&i===g.hot));
-const pending=g=>['roles','search','vote'].includes(g.phase)?active(g).filter(i=>!g.acted.includes(i)):[];
+const active=g=>g.players.map((_,i)=>i).filter(i=>!(g.phase==='search'&&i===g.hot&&g.rules!==2)&&!(g.phase==='trial'&&i===g.trial.who));
+const pending=g=>['roles','search','vote','trial'].includes(g.phase)?active(g).filter(i=>!g.acted.includes(i)):[];
 /* One public clue that is always true, found by the detective before the second search. */
 function makeFact(g){const k=g.players[g.killer].traits,t=rnd(3);return{t,v:(k[t]+1+rnd(2))%3,pos:false}}
 function enter(g,ph){g.phase=ph;g.acted=[];if(ph==='search'){if(g.round===2)g.fact=makeFact(g);g.clues=makeClues(g);g.search={}}if(ph==='vote')g.votes={}}
@@ -197,10 +210,21 @@ function settle(g){
     const tally={};Object.values(g.votes).forEach(v=>tally[v]=(tally[v]||0)+1);
     const max=Math.max(0,...Object.values(tally)),top=Object.keys(tally).map(Number).filter(i=>tally[i]===max);
     const who=max&&top.length===1?top[0]:null;
-    g.voteLog.push({...g.votes});g.tied=top.length>1?top:[];
-    if(g.round===ROUNDS){g.caught=who;g.win=who===g.killer?'D':'K';g.phase='over'}
-    else{g.hot=who;g.hotLog.push(who);g.phase='hot'}
+    g.voteLog.push({...g.votes});g.tied=top.length>1?top:[];g.via=null;
+    /* The top suspect gets to defend themselves before anything happens to them. */
+    if(g.rules===2&&who!=null&&!(g.round===ROUNDS&&g.freed.length)){g.phase='trial';g.acted=[];g.trial={who,line:null,votes:{}};return}
+    return verdict(g,who);
   }
+  if(g.phase==='trial'){
+    const j=Object.values(g.trial.votes),guilty=j.filter(x=>x).length,free=j.length-guilty,who=g.trial.who;
+    const out=j.length>0&&free>=guilty;g.trial.guilty=guilty;g.trial.free=free;g.via=out?'F':'G';
+    if(out){g.acquit.push(who);if(g.round===ROUNDS){g.freed=[who];return enter(g,'vote')}return verdict(g,null)}
+    return verdict(g,who);
+  }
+}
+function verdict(g,who){
+  if(g.round===ROUNDS){g.caught=who;g.win=who===g.killer?'D':'K';g.phase='over'}
+  else{g.hot=who;g.hotLog.push(who);g.phase='hot'}
 }
 const isP=(g,x)=>Number.isInteger(x)&&x>=0&&x<g.players.length;
 function takePick(g,i,x){
@@ -225,15 +249,29 @@ function act(g,i,a,v={}){
       settle(g);
     }else fail('Nothing to move along.');
   }
+  else if(a==='defend'){
+    const t=g.trial;if(g.phase!=='trial'||(t.who!==i&&g.code!=='ONE'))fail("It's not your trial.");
+    if(!['a','b','p'].includes(v.k)||(v.k==='b'&&(!isP(g,v.x)||v.x===t.who)))fail('Pick something to say.');
+    t.line={k:v.k,...(v.k==='b'?{x:v.x}:{}),n:rnd(6)};
+  }
+  else if(a==='verdict'){if(g.code!=='ONE'||g.phase!=='trial')fail("You can't do that.");g.trial.votes={0:!v.free};settle(g)}
+  else if(a==='plot'){
+    if(i!==g.killer||g.rules!==2||g.round===ROUNDS||!['talk','vote','trial','hot'].includes(g.phase))fail("You can't do that right now.");
+    if([0,1,2,3].includes(v.room))g.plot=v.room;
+    if(v.pick!=null)takePick(g,i,v.pick);
+  }
   else{
     if(!pending(g).includes(i))fail("You've already gone this round.");
-    if(a==='role'&&g.phase==='roles')takePick(g,i,v.pick);
+    if(a==='role'&&g.phase==='roles'){if(v.pick!=null)takePick(g,i,v.pick)}
     else if(a==='search'&&g.phase==='search'){if(![0,1,2,3].includes(v.room))fail('Pick a room.');g.search[i]=v.room}
     else if(a==='vote'&&g.phase==='vote'){
       if(!isP(g,v.who)||v.who===i)fail('Accuse someone else.');
-      if(g.round<ROUNDS)takePick(g,i,v.pick);
+      if(g.round===ROUNDS&&g.freed&&g.freed.includes(v.who))fail('They were already let go.');
+      if(g.round<ROUNDS&&v.pick!=null)takePick(g,i,v.pick);
       g.votes[i]=v.who;
-    }else fail('Too late, the game moved on.');
+    }
+    else if(a==='judge'&&g.phase==='trial')g.trial.votes[i]=!v.free;
+    else fail('Too late, the game moved on.');
     g.acted.push(i);
     if(!pending(g).length)settle(g);
   }
@@ -248,8 +286,12 @@ function view(g,i){
   if(g.phase==='lobby')return o;
   o.fact=g.fact;
   o.visits=g.log.map(l=>({round:l.round,search:l.search,hot:l.hot}));
-  if(['hot','over'].includes(g.phase))o.lastVotes=g.voteLog[g.voteLog.length-1];
-  if(over)Object.assign(o,{win:g.win,caught:g.caught,killer:g.killer,helpers:g.helpers,truth:g.log,voteLog:g.voteLog,trust:g.trust});
+  if(['hot','over','trial'].includes(g.phase)||(g.freed||[]).length)o.lastVotes=g.voteLog[g.voteLog.length-1];
+  o.rules=g.rules;o.via=g.via;o.freed=g.freed||[];
+  if(g.trial&&g.phase!=='talk')o.trial={who:g.trial.who,line:g.trial.line,guilty:g.trial.guilty,free:g.trial.free};
+  /* Whoever is in the hot seat searches with the detective watching, so their find is public. */
+  if(g.rules===2)o.watched=g.log.filter(l=>l.hot!=null&&l.search[l.hot]!=null).map(l=>{const c=l.clues[l.search[l.hot]];return{round:l.round,who:l.hot,room:l.search[l.hot],t:c.t,v:c.v,pos:c.pos}});
+  if(over)Object.assign(o,{win:g.win,caught:g.caught,killer:g.killer,helpers:g.helpers,truth:g.log,voteLog:g.voteLog,trust:g.trust,acquit:g.acquit||[]});
   if(me!=null){
     o.role=me===g.killer?'K':g.helpers.includes(me)?'H':'D';
     if(o.role==='K')o.helpers=g.helpers;
@@ -258,8 +300,9 @@ function view(g,i){
     o.notes=g.log.filter(l=>l.search[me]!=null).map(l=>({round:l.round,room:l.search[me],...c(l.clues[l.search[me]])}));
     if(g.phase==='search'){
       if(g.search[me]!=null)o.notes.push({round:g.round,room:g.search[me],...c(g.clues[g.search[me]])});
-      if(o.role==='K'){o.plant=g.clues.findIndex(x=>x.fake);o.frame=g.frame}
+      if(o.role==='K'){o.plants=g.clues.map((x,q)=>x.fake?q:-1).filter(q=>q>=0);o.frame=g.frame}
     }
+    if(o.role==='K'){o.plot=g.plot;o.frame=g.frame}
     if(g.votes[me]!=null&&g.phase==='vote')o.myVote=g.votes[me];
   }
   return o;
@@ -522,8 +565,10 @@ const at=(o,ms,f)=>setTimeout(()=>{if(o.isConnected)f()},ms);
 const token=(i,d,z)=>{const p=V.players[i];return `<div class="tok" style="--z:${z}px;animation-delay:${d}s">${face(p.char,p.traits[2])}<span>${esc(p.name)}</span></div>`};
 const roomCut=(i,r)=>{const p=V.players[i];return cut(`<div class="bg">${roomArt(V.kase,r)}</div><div class="torch"></div><div class="me">${face(p.char,p.traits[2])}</div><div class="ttl"><h1>${kase().rooms[r]}</h1></div>`,1700,o=>{for(let k=0;k<4;k++)at(o,k*230,SFX.step);at(o,1250,SFX.find)})};
 /* Everyone drops into the room they really searched. */
+const introCut=()=>cut(`<div class="bg">${scene(V.kase,'body',V.weapon)}</div><div class="ttl"><h1>${kase().victim} is dead</h1><p style="font-size:21px">Killed with ${WEAPONS[V.weapon][0]}. One of you did it.</p></div>`,4000,o=>{o.classList.add('intro');at(o,150,()=>{SFX.thud();shake()})});
+const roundCut=()=>cut(`<div class="ttl" style="top:26%"><h1 style="font-size:64px">Round ${V.round}</h1><p style="font-size:22px">${V.round===3?'Last search. Clues now say what the murderer <b>does</b> have.':'Inspector Bells found a clue you can trust.'}</p></div>${V.fact&&V.round===2?`<div class="fact slam" style="position:absolute;left:22px;right:22px;top:50%;font-size:24px">${icon(V.fact.t)}<div>${clueText(V.fact)}</div></div>`:''}`,V.round===2?3000:2400,()=>SFX.bells());
 const mapCut=()=>{const l=V.visits[V.visits.length-1],K=kase(),n=V.players.length;let k=0;const step=Math.min(.24,2/n);
-  return cut(`<div class="ttl"><h2>Everybody searches</h2></div><div class="plan">${K.rooms.map((r,x)=>{const w=V.players.map((_,i)=>i).filter(i=>l.search[i]===x),z=w.length>6?42:w.length>4?50:w.length>2?58:72;return `<div class="cell" style="animation-delay:${x*.07}s"><div class="bg" style="position:absolute;inset:0;display:block;z-index:0">${roomArt(V.kase,x)}</div><b>${r}</b><div>${w.map(i=>token(i,.4+step*k++,z)).join('')}</div></div>`}).join('')}</div>${l.hot!=null?`<div class="benched">${face(V.players[l.hot].char,V.players[l.hot].traits[2])}<span>${esc(nm(l.hot))} is stuck in the hot seat</span></div>`:''}`,1900+k*step*1000+600,o=>{for(let q=0;q<k;q++)at(o,600+q*step*1000,SFX.plop)})};
+  return cut(`<div class="ttl"><h2>Everybody searches</h2></div><div class="plan">${K.rooms.map((r,x)=>{const w=V.players.map((_,i)=>i).filter(i=>l.search[i]===x),z=w.length>6?42:w.length>4?50:w.length>2?58:72;return `<div class="cell" style="animation-delay:${x*.07}s"><div class="bg" style="position:absolute;inset:0;display:block;z-index:0">${roomArt(V.kase,x)}</div><b>${r}</b><div>${w.map(i=>token(i,.4+step*k++,z)).join('')}</div></div>`}).join('')}</div>${l.hot!=null&&l.search[l.hot]==null?`<div class="benched">${face(V.players[l.hot].char,V.players[l.hot].traits[2])}<span>${esc(nm(l.hot))} is stuck in the hot seat</span></div>`:''}`,1900+k*step*1000+600,o=>{for(let q=0;q<k;q++)at(o,600+q*step*1000,SFX.plop)})};
 /* Every vote is a snowball thrown by the person who cast it. */
 const voteCut=()=>{const vs=Object.entries(V.lastVotes||{}).map(([a,b])=>[+a,b]),n=V.players.length,z=n>9?70:n>6?82:94,gap=Math.min(420,3400/Math.max(1,vs.length)),end=700+vs.length*gap;
   return cut(`<div class="ttl"><h2>${V.phase==='over'?'The final vote':'The votes are in'}</h2></div><div class="ring">${V.players.map((p,i)=>`<div class="vt" data-v="${i}" style="--z:${z}px">${face(p.char,p.traits[2])}<u>0</u><span>${esc(p.name)}</span></div>`).join('')}</div>`,end+1500,o=>{
@@ -536,13 +581,17 @@ const voteCut=()=>{const vs=Object.entries(V.lastVotes||{}).map(([a,b])=>[+a,b])
 function hotSeat(h,sub,cls,done){const p=V.players[h],o=document.createElement('div');o.className='ov reveal '+cls;
   o.innerHTML=`<div class="seatd"><div class="lamp"></div><div class="drop">${face(p.char,p.traits[2])}</div>${CHAIR}</div><h1>${esc(p.name)}</h1><p>${sub}</p><button class="btn" id="ok">Go on</button>`;document.body.append(o);
   setTimeout(()=>{SFX.thud();SFX.sting();shake()},calm?0:300);o.querySelector('#ok').onclick=()=>{o.remove();SFX.tap();done&&done();draw()}}
+const score=()=>one()?'':`Guilty ${V.trial.guilty}, let them go ${V.trial.free}. `;
+const walkFree=(w,sub)=>void cut(`<div class="walk" style="width:min(56vw,230px)">${face(V.players[w].char,V.players[w].traits[2])}</div><h1>${esc(nm(w))} walks free</h1><p>${score()}${sub}</p>`,3000,o=>{o.classList.add('reveal','good');SFX.bells()}).then(draw);
+const guiltyStamp=w=>void cut(`<div class="seatd slam">${face(V.players[w].char,V.players[w].traits[2])}${CHAIR}<span class="stamp" style="right:8%;bottom:26%;font-size:44px;border-width:5px;z-index:3">Guilty</span></div><h1>${esc(nm(w))}</h1><p>${score()}</p>`,2400,o=>{o.classList.add('reveal','bad');at(o,380,()=>{SFX.thud();shake()})}).then(draw);
+const suspense=w=>cut(`<div class="seatd"><div class="lamp"></div><div class="drop">${face(V.players[w].char,V.players[w].traits[2])}</div>${CHAIR}</div><h1>${esc(nm(w))}</h1><p style="font-size:22px">${V.via==='G'?score():''}Is it the murderer?</p>`,2800,o=>{o.classList.add('reveal');SFX.roll();at(o,900,SFX.roll);at(o,1700,SFX.roll)});
 /* Story lines written from what the table just did. Public facts only, so nothing here is a hint. */
 const castPic=()=>`<div class="cast">${V.players.map((_,i)=>token(i,.1+i*.11,V.players.length>9?64:V.players.length>6?78:96)).join('')}</div>`;
 const roomPic=(r,w)=>()=>`<div style="position:relative;height:100%">${roomArt(V.kase,r)}<div class="cast" style="background:none;align-content:flex-end;padding-bottom:6%">${w.map((i,k)=>token(i,.15+k*.15,w.length>4?70:w.length>2?92:124)).join('')}</div></div>`;
 const seatPic=h=>()=>`<div style="height:100%;background:#a5161c;display:flex;align-items:flex-end;justify-content:center;overflow:hidden"><div class="seatd" style="width:min(70%,34vh)"><div class="lamp"></div>${face(V.players[h].char,V.players[h].traits[2])}${CHAIR}</div></div>`;
 function gossip(){
   const l=V.visits[V.visits.length-1],R=kase().rooms,by=R.map((_,x)=>V.players.map((_,i)=>i).filter(i=>l.search[i]===x)),out=[],pick=V.game+V.round;
-  if(V.hot!=null)out.push([seatPic(V.hot),[`${nm(V.hot)} is tied to a chair with tinsel. The cat sits down across from them and does not blink.`,`${nm(V.hot)} is still in the hot seat. "I want a lawyer," they say. "And a cookie."`][V.round%2],'thud']);
+  if(V.hot!=null)out.push([seatPic(V.hot),[`"You can get up now," Bells tells ${nm(V.hot)}. "But I'm coming with you. Whatever you find next, everyone hears about it."`,`Bells handcuffs herself to ${nm(V.hot)}. "Where you go, I go. And I tell everybody what we find."`][V.round%2],'thud']);
   const solo=R.map((_,x)=>x).filter(x=>by[x].length===1),duo=R.map((_,x)=>x).filter(x=>by[x].length>1);
   const useSolo=solo.length&&(V.round===2||!duo.length),src=useSolo?solo:duo;
   if(src.length){const x=src[pick%src.length],w=by[x];out.push([roomPic(x,w),useSolo?`"${nm(w[0])} was all alone in the ${R[x].toLowerCase()}," says Bells. "So we only have their word for it."`:`"${list(w.map(nm))} were all in the ${R[x].toLowerCase()} together," says Bells. "So their stories had better match."`.replace(w.length===2?'were all in':'\u0000',w.length===2?'were both in':'')])}
@@ -552,7 +601,7 @@ function gossip(){
 function ending(good){
   const k=V.killer,n=nm(k),kp=V.players[k],K=kase(),f=m=>face(kp.char,kp.traits[2],m),bad=i=>i===k||V.helpers.includes(i),s=[];
   s.push([()=>`<div style="position:relative;height:100%">${scene(V.kase,'dark',V.weapon)}<div class="sneak"><div class="in3">${f('evil')}<svg class="wp" viewBox="0 0 120 76">${WART[V.weapon]}</svg></div></div></div>`,`${good?`"Fine. It was me," says ${n}.`:`A week later, a postcard arrives. "It was me," writes ${n}.`} ${fill(CHARS[kp.char].m)} So they ${fill(K.how)}.`,'thunder']);
-  const best=V.truth.map(l=>{const r=l.clues.findIndex(c=>c.fake);return{l,r,w:r<0?[]:V.players.map((_,i)=>i).filter(i=>l.search[i]===r&&!bad(i))}}).sort((a,b)=>b.w.length-a.w.length)[0];
+  const best=V.truth.flatMap(l=>l.clues.map((c,r)=>c.fake?r:-1).filter(r=>r>=0).map(r=>({l,r}))).map(({l,r})=>{return{l,r,w:r<0?[]:V.players.map((_,i)=>i).filter(i=>l.search[i]===r&&!bad(i))}}).sort((a,b)=>b.w.length-a.w.length)[0];
   if(best&&best.w.length)s.push([roomPic(best.r,best.w),`In round ${best.l.round}, ${n} hid a fake clue in the ${K.rooms[best.r].toLowerCase()}. ${list(best.w.map(nm))} walked right into it.`,'thud']);
   if(V.helpers.length)s.push([()=>`<div class="cast" style="background:radial-gradient(circle at 50% 40%,#a13f12,#4a0a19 75%)">${[k,...V.helpers].map((i,q)=>token(i,.1+q*.4,120)).join('')}</div>`,`And ${list(V.helpers.map(nm))} knew the whole time.`,'thud']);
   s.push([()=>good?`<div style="position:relative;height:100%;background:#9aa7ac;overflow:hidden"><div class="jail">${f('')}${BARS}</div></div>`:`<div style="position:relative;height:100%;overflow:hidden">${scene(V.kase,'out',V.weapon)}<div class="fly">${f('evil')}${SLEIGH}</div></div>`,fill(good?K.caught:K.away,n),good?'thud':'stamp']);
@@ -577,23 +626,26 @@ function events(){
   const id=(one()?'one':V.code)+V.game,s=seen[id]=seen[id]||{};
   const once=k=>{if(s[k])return false;s[k]=1;const ks=Object.keys(seen);if(ks.length>12)delete seen[ks[0]];LS.set('seen',seen);return true};
   const K=kase();
-  if(V.phase==='roles'&&once('r1'))return playStory([K.open[0],[castPic,`Tonight's guests: ${list(V.players.map(p=>p.name))}. Everyone dressed up. Everyone brought a grudge.`],...K.open.slice(1)]);
-  if(V.phase==='search'&&V.round===2&&once('r2'))return playStory([K.mid[0],...gossip(),...K.mid.slice(1)]);
-  if(V.phase==='search'&&V.round===3&&once('r3'))return playStory([K.end[0],...gossip(),...K.end.slice(1)]);
+  if(V.phase==='roles'&&once('r1'))return void introCut().then(draw);
+  if(V.phase==='search'&&V.round===2&&once('r2'))return void roundCut().then(draw);
+  if(V.phase==='search'&&V.round===3&&once('r3'))return void roundCut().then(draw);
   if(V.phase==='talk'&&once('m'+V.round))return void mapCut().then(draw);
+  if(V.phase==='trial'&&once('t'+V.round)){const w=V.trial.who;return void voteCut().then(()=>{if(!V||V.phase!=='trial')return draw();SFX.sting();draw()})}
+  if(V.phase==='vote'&&V.freed.length&&once('f3'))return walkFree(V.freed[0],'Vote again. This one is final, and you can\'t pick them.');
+  if(V.phase==='hot'&&V.via&&once('h'+V.round))return V.via==='F'?walkFree(V.trial.who,'The table believes them. Nobody is in the hot seat.'):guiltyStamp(V.hot);
   if(V.phase==='hot'&&once('h'+V.round)){
     const h=V.hot;
-    return void voteCut().then(()=>{if(!V||V.phase!=='hot')return draw();h==null?spotlight(null,`<h1>It's a tie</h1><p>${esc(list(V.tied.map(nm)))} glare at each other. The cat knocks over the tree. Nobody ends up in the hot seat.</p>`,'',null,SFX.thud)
+    return void voteCut().then(()=>{if(!V||V.phase!=='hot')return draw();h==null?spotlight(null,`<h1>It's a tie</h1><p>${esc(list(V.tied.map(nm)))} glare at each other. The cat knocks over the tree. Nobody goes on trial.</p>`,'',null,SFX.thud)
      :hotSeat(h,"You're in the hot seat. Empty your pockets.",'bad')});
   }
   if(V.phase==='over'&&once('o')){
     const c=V.caught,k=V.killer,good=V.win==='D',kp=V.players[k];
     const fin=()=>{const o=document.createElement('div');o.className='ov reveal '+(good?'good':'bad');
-      o.innerHTML=`<div class="pop">${face(kp.char,kp.traits[2],good?'x':'evil')}</div><h1>${good?'Case closed':'The murderer got away'}</h1><p><b>${esc(nm(k))}</b>, playing ${esc(CHARS[kp.char].n)}, did it.</p><button class="btn" id="ok">Hear the confession</button>`;
+      o.innerHTML=`<div class="pop">${face(kp.char,kp.traits[2],good?'x':'evil')}</div><h1>${good?'Case closed':'The murderer got away'}</h1><p><b>${esc(nm(k))}</b>, playing ${esc(CHARS[kp.char].n)}, did it.</p><button class="btn" id="ok">See what happened</button>`;
       document.body.append(o);(good?SFX.bells:SFX.sting)();shake();
-      o.querySelector('#ok').onclick=()=>{o.remove();playStory(ending(good))}};
-    return void voteCut().then(()=>{if(!V||V.phase!=='over')return draw();c==null?spotlight(null,`<h1>No verdict</h1><p>The vote is tied between ${esc(list(V.tied.map(nm)))||'nobody'}. While everyone argues, a door quietly closes.</p>`,'',fin,SFX.thud)
-      :hotSeat(c,'The table has made its choice. Is it the murderer?','',fin)});
+      o.querySelector('#ok').onclick=()=>{o.remove();SFX.tap();draw()}};
+    return void (V.via==='G'?Promise.resolve():voteCut()).then(()=>{if(!V||V.phase!=='over')return draw();c==null?spotlight(null,`<h1>No verdict</h1><p>The vote is tied between ${esc(list(V.tied.map(nm)))||'nobody'}. While everyone argues, a door quietly closes.</p>`,'',fin,SFX.thud)
+      :suspense(c).then(fin)});
   }
 }
 
@@ -615,6 +667,7 @@ function draw(){
   if(V.phase==='lobby')return lobby();
   if(['roles','search','vote'].includes(V.phase)||after)priv();
   else if(V.phase==='talk')talk();
+  else if(V.phase==='trial')trial();
   else if(V.phase==='hot')hot();
   else over();
   events();
@@ -629,10 +682,12 @@ function sheet(html){const s=document.createElement('div');s.className='sheet';s
 function rules(){sheet(`<h2>How to play</h2><ol class="rules">
  <li>Everyone gets a secret role. One of you is the <b>murderer</b>. With 7 or more players they have an accomplice, and with 11 or more they have two.</li>
  <li>There are three rounds. Each round, pick a room to search. You get a clue about the murderer's scent, shoes or scarf. People in the same room get the same clue.</li>
- <li><b>One clue each round is fake.</b> The murderer planted it to frame someone. You won't know which.</li>
+ <li><b>At least one clue each round is fake.</b> The murderer planted it to frame someone. With 6 players or fewer, round 2 has two fakes.</li>
  <li>Talk it out. Say what you found, or lie about it.</li>
- <li>Vote. In rounds 1 and 2 the top suspect goes in the <b>hot seat</b>: they skip the next search and an embarrassing secret comes out. If they really are the murderer, they can't plant a fake next round.</li>
- <li>The round 3 vote is final. Name the murderer and the detectives win. Get it wrong, or tie, and the murderer escapes.</li></ol>`)}
+ <li>Vote. The top suspect goes on <b>trial</b> and defends themselves: give an alibi, blame someone, or beg. Then everyone else votes guilty or let them go. A tie lets them go.</li>
+ <li>If you're found guilty in rounds 1 or 2, an embarrassing secret comes out, and whatever you find in the next search is shown to <b>everyone</b>. You still get to play.</li>
+ <li>In round 3, a guilty verdict is final. If the suspect talks their way out, you vote one last time and can't pick them. Name the murderer and the detectives win. Otherwise the murderer escapes.</li>
+ <li><b>Murderers:</b> tap Me during the talk or the trial to choose who to frame and which room to hide the fake clue in.</li></ol>`)}
 function menu(){
   const {s,c}=sheet(`<h2>Menu</h2><button class="btn alt" id="a">How to play</button><button class="btn alt" id="b">Sound is ${mute?'off':'on'}</button>${V&&V.phase!=='lobby'&&isHost()&&V.pending.length?`<button class="btn alt" id="d">Go on without ${V.pending.length} still deciding</button>`:''}<button class="btn kill" id="e">${one()?'End this game':'Leave this game'}</button>`);
   s.querySelector('#a').onclick=()=>{c();rules()};
@@ -640,7 +695,10 @@ function menu(){
   const d=s.querySelector('#d');if(d)d.onclick=()=>{c();const f=V.phase+V.round;reset();run(()=>send('next',{from:f}))};
   const e=s.querySelector('#e');e.onclick=()=>{if(!e.dataset.y){e.dataset.y=1;e.textContent='Tap again to confirm';return}c();document.querySelectorAll('.ov').forEach(x=>x.remove());story=null;reset();stopPoll();if(one()){G=null;LS.set('one',null)}sess=null;LS.set('sess',null);V=null;mode=null;draw()};
 }
-function meSheet(){const p=V.players[V.me];sheet(`<h2>Keep this hidden</h2>${roleBack(V)}<h3>Your clues</h3>${V.notes.map(note).join('')||'<p>None yet.</p>'}`)}
+function meSheet(){const plan=V.role==='K'&&V.rules===2&&V.round<3&&['talk','vote','trial','hot'].includes(V.phase);
+  const {s}=sheet(`<h2>Keep this hidden</h2>${roleBack(V)}${plan?`<h3>Plan your next fake clue</h3><small>Who do you want to frame?</small><div class="names2" id="plf">${V.players.map((q,i)=>i===V.me||V.helpers.includes(i)?'':`<button data-f="${i}" class="${V.frame===i?'on':''}">${esc(q.name)}</button>`).join('')}</div><small>Which room should it be in? Skip this and we'll pick one.</small><div class="names2" id="plt">${kase().rooms.map((x,q)=>`<button data-q="${q}" class="${V.plot===q?'on':''}">${x}</button>`).join('')}</div>`:''}<h3>Your clues</h3>${V.notes.map(note).join('')||'<p>None yet.</p>'}`);
+  s.querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{SFX.tap();try{await send('plot',{pick:+b.dataset.f});s.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));toast('Framed. Act natural.')}catch(e){toast(e.message)}});
+  s.querySelectorAll('[data-q]').forEach(b=>b.onclick=async()=>{SFX.tap();try{await send('plot',{room:+b.dataset.q});s.querySelectorAll('[data-q]').forEach(x=>x.classList.toggle('on',x===b));toast('Hidden. Act natural.')}catch(e){toast(e.message)}})}
 
 function home(){
   if(mode==='setup')return setup();
@@ -674,7 +732,7 @@ function lobby(){
 
 function roleBack(v){
   const p=v.players[v.me],c=CHARS[p.char],R=v.role;
-  const txt=R==='K'?`Don't get caught. Each round you plant one fake clue.${v.helpers.length?` <b>${esc(list(v.helpers.map(nm)))}</b> ${v.helpers.length>1?'are':'is'} secretly on your side.`:''}`:R==='H'?`<b>${esc(nm(v.killer))}</b> is the murderer. Help them get away with it. Lie, distract, blame the cat.`:'You didn\'t do it. Find the clues and work out who did.';
+  const txt=R==='K'?`Don't get caught. You plant fake clues every round.${one()?'':' Tap Me during the talk to plan them.'}${v.helpers.length?` <b>${esc(list(v.helpers.map(nm)))}</b> ${v.helpers.length>1?'are':'is'} secretly on your side.`:''}`:R==='H'?`<b>${esc(nm(v.killer))}</b> is the murderer. Help them get away with it. Lie, distract, blame the cat.`:'You didn\'t do it. Find the clues and work out who did.';
   return `<div class="side backs" style="transform:none"><div class="top">${face(p.char,p.traits[2],R==='K'?'evil':'')}<div><h2>${esc(c.n)}</h2><p>${c.j}</p></div></div><div class="banner ${R}"><h2>${R==='K'?'You are the murderer':R==='H'?'You are the accomplice':'You are innocent'}</h2><p>${txt}</p></div><b>Everyone can see your</b>${traitLine(p)}<p><b>Why you look guilty:</b> ${fill(c.m)}</p></div>`;
 }
 /* Private turns. On one phone this includes the "pass it to" screen; on your own phone it waits for the others. */
@@ -693,23 +751,23 @@ function priv(){
   if(V.phase==='roles')roleTurn(v);else if(V.phase==='search')searchTurn(v);else voteTurn(v);
 }
 function waiting(){
-  const cat=V.phase==='search'&&V.hot===V.me;
+  const cat=V.phase==='search'&&V.hot===V.me&&V.rules!==2;
   set('wait'+V.phase+V.round,`<div class="gate">${cat?`<h1>Hot seat</h1><p>You sit this search out. The cat is watching you, and the cat has questions.</p>`:`<h2>Waiting on ${V.pending.length}</h2>`}<div class="traits" style="justify-content:center">${V.pending.map(i=>`<span style="color:var(--ink)">${esc(nm(i))}</span>`).join('')}</div>${factBox()}</div>${board()}`);bindBoard();
 }
 const next=()=>{after=null;turn=null;flipped=false;step=0;sel=null;acc=null;draw()};
 const doneBtn=()=>`<div class="push"><button class="btn" id="dn">${one()?'Hide this and pass it on':'Got it'}</button></div>`;
 function suspectPick(v,title,sub,btn){
-  const off=i=>v.role==='K'&&v.helpers.includes(i);
+  const off=i=>(v.role==='K'&&v.helpers.includes(i))||(btn==='Accuse'&&V.freed.includes(i));
   return `<h2>${title}</h2><p>${sub}</p>${pickGrid(sel,off)}<div class="push"><button class="btn" id="ok" ${sel==null?'disabled':''}>${sel==null?'Pick someone':`${btn} ${esc(nm(sel))}`}</button></div>`;
 }
 const bindPick=(f,b='#ok')=>m.querySelectorAll('.grid [data-s]').forEach(x=>x.onclick=()=>{SFX.tap();f(+x.dataset.s);draw()});
 /* Everybody makes the same kind of pick, so nobody can tell who the murderer is by how long they hold the phone. */
-const second=v=>v.role==='K'?['Who do you want to frame?','Your fake clue next search will point at them, or clear you.','Frame']:['Who do you trust most?','Just for fun. We\'ll see how good your instincts are at the end.','Trust'];
+const second=v=>v.role==='K'?['Who do you want to frame?','Your next fake clue will point at them, or clear you.','Frame']:['Who do you trust most?','Just for fun. We\'ll see how good your instincts are at the end.','Trust'];
 function roleTurn(v){
   if(step===0){
     set('role'+who(),`<button class="flip ${flipped?'on':''}" id="fl" aria-label="Flip your card"><div><div class="side front"><h2>${esc(nm(who()))}<br>Tap to flip</h2><p style="background:var(--spruce);padding:4px 10px;border-radius:8px">Make sure nobody can see</p></div>${roleBack(v).replace('style="transform:none"','')}</div></button><div class="push"><button class="btn" id="ok" ${flipped?'':'disabled'}>I've got it</button></div>`);
     on('fl',e=>{if(flipped)return;flipped=true;e.classList.add('on');$('#ok').disabled=false;SFX.bells()});
-    on('ok',()=>{step=1;draw()});
+    on('ok',()=>{if(!one())return run(async()=>{await send('role',{});next()});step=1;draw()});
   }else{
     const s=second(v);set('rolep'+who(),suspectPick(v,...s));bindPick(i=>sel=i);
     on('ok',()=>{const p=sel;run(async()=>{await send('role',{pick:p});next()})});
@@ -717,7 +775,7 @@ function roleTurn(v){
 }
 function searchTurn(v){
   const K=kase();
-  set('search'+V.round+who(),`<h2>Where do you want to search?</h2><p>${v.role==='K'?(v.plant>=0?`Your fake clue is in the <b>${K.rooms[v.plant]}</b>. Act natural.`:'You\'re being watched, so there is no fake clue this round.'):`One of these rooms has a planted clue in it.`}</p><div class="rooms">${K.rooms.map((r,i)=>`<button class="room" data-r="${i}" style="--c:${DOORS[i]}"><i><span class="wreath"></span>${r}</i></button>`).join('')}</div>${factBox()}`);
+  set('search'+V.round+who(),`<h2>Where do you want to search?</h2><p>${v.role==='K'?`Your fake clue${v.plants.length>1?'s are':' is'} in the <b>${list(v.plants.map(x=>K.rooms[x]))}</b>. Act natural.`:V.round===2&&V.players.length<=6&&V.rules===2?'Careful. Two of these rooms have planted clues.':'One of these rooms has a planted clue in it.'}${V.hot===who()?' <b>Inspector Bells is watching you, so everyone will see what you find.</b>':''}</p><div class="rooms">${K.rooms.map((r,i)=>`<button class="room" data-r="${i}" style="--c:${DOORS[i]}"><i><span class="wreath"></span>${r}</i></button>`).join('')}</div>${factBox()}`);
   m.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{
     if(m.dataset.lock)return;m.dataset.lock=1;const r=+b.dataset.r,w=who(),rd=V.round;SFX.creak();b.classList.add('open');m.querySelectorAll('[data-r]').forEach(x=>x!==b&&x.classList.add('dim'));
     const wait=new Promise(z=>setTimeout(z,calm?0:480));
@@ -725,7 +783,7 @@ function searchTurn(v){
       const c=(one()?view(G,w):V).notes.find(x=>x.round===rd);
       if(c){const fl=FLAVOR[TKEYS[c.t]][(rd+r)%3];let first=true;
         after=()=>{};await roomCut(w,r);
-        after=()=>{set('clue'+w+rd,`<h2>${K.rooms[r]}</h2><div class="clue ${first?'slam':''} ${c.fake?'fake':''}">${icon(c.t,c.t===2&&c.pos?SCARF[c.v]:'')}<p>${fl}</p><p class="big">${clueText(c)}</p><span class="stamp">${c.fake?'Your fake':'Evidence'}</span></div><p style="margin-top:12px">${c.fake?'Anyone else who searches here sees this too.':v.role==='D'?'Anyone else in this room sees the same thing.':'This one is real. Tell the table whatever you like.'}</p>${doneBtn()}`);if(first){SFX.thud();first=false}on('dn',next)}}
+        after=()=>{set('clue'+w+rd,`<h2>${K.rooms[r]}</h2><div class="clue ${first?'slam':''} ${c.fake?'fake':''}">${icon(c.t,c.t===2&&c.pos?SCARF[c.v]:'')}<p>${fl}</p><p class="big">${clueText(c)}</p><span class="stamp">${c.fake?'Your fake':'Evidence'}</span></div><p style="margin-top:12px">${c.fake?'Anyone else who searches here sees this too.':V.hot===w?'Bells wrote it down. Everyone will see this one.':v.role==='D'?'Anyone else in this room sees the same thing.':'This one is real. Tell the table whatever you like.'}</p>${doneBtn()}`);if(first){SFX.thud();first=false}on('dn',next)}}
     }catch(e){toast(e.message)}
     delete m.dataset.lock;draw();
   });
@@ -733,9 +791,9 @@ function searchTurn(v){
 function voteTurn(v){
   const last=V.round===3;
   if(step===0){
-    set('vote'+V.round+who(),suspectPick({role:'D'},last?'Who did it?':'Who looks guilty?',last?'This is the final vote. A tie lets the murderer go.':'Most votes goes in the hot seat and misses the next search.','Accuse')+(v.notes.length?`<h3>Your clues</h3><div class="names">${v.notes.map(note).join('')}</div>`:''));
+    set('vote'+V.round+V.freed.length+who(),suspectPick({role:'D'},last?'Who did it?':'Who looks guilty?',last?(V.freed.length?`${esc(nm(V.freed[0]))} walked free. This vote is final.`:'The top suspect goes on trial. A tie lets the murderer go.'):'The top suspect goes on trial and has to defend themselves.','Accuse')+(v.notes.length?`<h3>Your clues</h3><div class="names">${v.notes.map(note).join('')}</div>`:''));
     bindPick(i=>sel=i);
-    on('ok',()=>{acc=sel;sel=null;if(last)fire({who:acc});else{step=1;draw()}});
+    on('ok',()=>{acc=sel;sel=null;if(last||!one())fire({who:acc});else{step=1;draw()}});
   }else{const s=second(v);set('votep'+V.round+who(),suspectPick(v,...s));bindPick(i=>sel=i);on('ok',()=>fire({who:acc,pick:sel}))}
 }
 const fire=v=>run(async()=>{await send('vote',v);next()});
@@ -746,17 +804,47 @@ function talk(){
   const h=isHost(),f=()=>{const s=clock.go?Math.max(0,Math.ceil((clock.end-Date.now())/1000)):clock.left;return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
   set('talk'+V.round,`<div><h2 style="text-align:center">Talk it out</h2><button class="timer" id="tm" style="background:none;border:0;width:100%" aria-label="Pause or resume the timer">${f()}</button></div>
   ${factBox()}${one()?`<p>Say what you found, or lie about it. Forgot your clue? <button class="link" id="pk" style="padding:0">Look again</button></p>`:`<div class="paper"><b>Your clues, for your eyes only</b>${V.notes.map(note).join('')||'<p>You were in the hot seat.</p>'}</div>`}
-  ${visitsBox()}${board()}<div class="push">${h?'<button class="btn" id="vt">Start the vote</button>':`<p style="text-align:center">${esc(nm(0))} starts the vote when everyone is ready.</p>`}</div>`);
+  ${watchedBox()}${visitsBox()}${board()}<div class="push">${h?'<button class="btn" id="vt">Start the vote</button>':`<p style="text-align:center">${esc(nm(0))} starts the vote when everyone is ready.</p>`}</div>`);
   bindBoard();on('vt',()=>{const fr=V.phase+V.round;reset();run(()=>send('next',{from:fr}))});
   on('tm',()=>{if(clock.go){clock.left=Math.max(0,Math.ceil((clock.end-Date.now())/1000));clock.go=false;toast('Timer paused')}else{clock.end=Date.now()+clock.left*1000;clock.go=true}});
   on('pk',()=>{const {s,c}=sheet(`<h2>Whose clues?</h2><div class="names">${V.players.map((p,i)=>`<button class="btn alt" data-p="${i}">${esc(p.name)}</button>`).join('')}</div>`);s.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{c();const v=view(G,+b.dataset.p),z=sheet(`<h2>Hand the phone to ${esc(b.textContent)}</h2><button class="btn" id="sh">Show my clues</button><div class="names" id="ls"></div>`);z.s.querySelector('#sh').onclick=e=>{e.target.remove();z.s.querySelector('#ls').innerHTML=v.notes.map(note).join('')||'<p>No clues yet.</p>'}})});
   clearInterval(talk.iv);talk.iv=setInterval(()=>{const e=$('#tm');if(!e)return clearInterval(talk.iv);const t=f();if(e.textContent!==t){e.textContent=t;const s=(clock.end-Date.now())/1000;if(clock.go&&s<=10&&s>0)SFX.tick();if(clock.go&&t==='0:00'){clock.go=false;clock.left=0;SFX.bells();toast("Time's up")}}},250);
 }
+/* ---- the trial ---- */
+const BEG=['I have a family. Well, a cat. The cat has a family.','Would a murderer cry this much? Look at these tears. LOOK.','I was in the bathroom. I will not be taking questions.','I can barely open a pickle jar. You think I could do THAT?','If you let me go, I will do everyone\'s dishes tonight.','I swear on the last piece of pie. I did not do this.'];
+function lineText(t,l){
+  if(l.k==='b')return `"It wasn't me. Take a good look at ${esc(nm(l.x))}."`;
+  if(l.k==='p')return `"${BEG[l.n%BEG.length]}"`;
+  const v=V.visits[V.visits.length-1],r=v&&v.search[t.who];if(r==null)return '"I was with the inspector the whole time. Ask her."';
+  const w=Object.keys(v.search).map(Number).filter(i=>i!==t.who&&v.search[i]===r),R=kase().rooms[r].toLowerCase();
+  return w.length?`"I was in the ${R} with ${esc(list(w.map(nm)))}. Go ahead, ask them."`:`"I was alone in the ${R}. Would a murderer admit that?"`;
+}
+let judged=null,blame=false,heard='';
+function trial(){
+  const t=V.trial,p=V.players[t.who],me=!one()&&V.me===t.who,id='tr'+V.game+V.round,did=!one()&&!V.pending.includes(V.me);
+  if(!clock||clock.id!==id){clock={id,end:Date.now()+45e3};judged=null;blame=false;heard=''}
+  const f=()=>String(Math.max(0,Math.ceil((clock.end-Date.now())/1000))),L=t.line?lineText(t,t.line):'',fresh=L&&L!==heard;
+  const opts=`<div class="opts ${one()?'tight':''}"><button class="btn alt" data-d="a">Give my alibi</button><button class="btn alt" data-d="b">Blame someone else</button>${blame?`<div class="names2">${V.players.map((q,i)=>i===t.who?'':`<button data-x="${i}">${esc(q.name)}</button>`).join('')}</div>`:''}<button class="btn alt" data-d="p">Beg for mercy</button></div>`;
+  set('trial'+V.round,`<div class="dock"><div class="seatd"><div class="lamp"></div>${face(p.char,p.traits[2])}${CHAIR}</div></div>
+  <div style="text-align:center"><h2>${me?'Defend yourself!':`${esc(p.name)} is on trial`}</h2><div class="timer" id="tt" role="timer">${f()}</div></div>
+  ${L?`<div class="say ${fresh?'new':''}">${L}</div>`:me?'':`<p style="text-align:center">${esc(p.name)}, you have 45 seconds. Convince them.</p>`}
+  ${me?`<p style="text-align:center">Talk your way out of it. Tap one to put it on everyone's screen.</p>${opts}<p style="text-align:center"><small>${V.pending.length} still deciding</small></p>`
+   :one()?`${opts}<div class="push"><p style="text-align:center">Show of hands. A tie lets them go.</p><div class="two"><button class="btn kill" data-j="0">Guilty</button><button class="btn free" data-j="1">Let them go</button></div></div>`
+   :did?`<p style="text-align:center">You voted ${judged===1?'to let them go':judged===0?'guilty':'already'}. Waiting on ${esc(list(V.pending.map(nm)))}.</p>`
+   :`<div class="push"><p style="text-align:center">Hear them out, then decide. A tie lets them go.</p><div class="two"><button class="btn kill" data-j="0">Guilty</button><button class="btn free" data-j="1">Let them go</button></div></div>`}
+  ${factBox()}${watchedBox()}${one()?'':`<div class="paper"><b>Your clues</b>${V.notes.map(note).join('')}</div>`}`);
+  if(fresh){heard=L;SFX.sting()}
+  m.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{SFX.tap();if(b.dataset.d==='b'){blame=!blame;return draw()}run(()=>send('defend',{k:b.dataset.d}))});
+  m.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{SFX.tap();blame=false;run(()=>send('defend',{k:'b',x:+b.dataset.x}))});
+  m.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{SFX.thud();const free=b.dataset.j==='1';judged=+free;run(async()=>{try{await send(one()?'verdict':'judge',{free})}catch(e){judged=null;throw e}})});
+  clearInterval(talk.iv);talk.iv=setInterval(()=>{const e=$('#tt');if(!e)return clearInterval(talk.iv);const x=f();if(e.textContent!==x){e.textContent=x;if(+x<=10&&+x>0)SFX.tick();if(x==='0')SFX.bells()}},250);
+}
+const watchedBox=()=>(V.watched||[]).length?`<div class="paper"><b>Found while Bells was watching</b>${V.watched.map(c=>`<div class="note">${icon(c.t,c.t===2&&c.pos?SCARF[c.v]:'')}<div>${clueText(c)}<small>${esc(nm(c.who))}, round ${c.round}, ${kase().rooms[c.room]}. Everyone can see this, but it could still be a fake.</small></div></div>`).join('')}</div>`:'';
 function tallyBars(votes){const t={};Object.entries(votes||{}).forEach(([a,b])=>(t[b]=t[b]||[]).push(nm(+a)));const mx=Math.max(1,...Object.values(t).map(a=>a.length));
   return `<div class="bars">${Object.keys(t).sort((a,b)=>t[b].length-t[a].length).map(i=>`<div><span>${esc(nm(+i))}</span><div style="display:block;margin:0"><u style="--w:${100*t[i].length/mx}">${t[i].length}</u><small>${esc(t[i].join(', '))}</small></div></div>`).join('')}</div>`}
 function hot(){
   const h=V.hot,p=h!=null&&V.players[h],c=p&&CHARS[p.char];
-  set('hot'+V.round,`${p?`<div class="clue slam"><div class="row"><div class="fix" style="width:96px;flex:none">${face(p.char,p.traits[2])}</div><div><b>${esc(p.name)}'s secret</b><p class="big" style="font-size:23px">${esc(c.s)}</p></div></div><span class="stamp">Exposed</span></div><p style="margin-top:12px">Embarrassing, but not proof. ${esc(p.name)} sits out the next search.</p>`:`<h2>Nobody in the hot seat</h2><p>The vote was tied, so everyone searches next round.</p>`}
+  set('hot'+V.round,`${p?`<div class="clue slam"><div class="row"><div class="fix" style="width:96px;flex:none">${face(p.char,p.traits[2])}</div><div><b>${esc(p.name)}'s secret</b><p class="big" style="font-size:23px">${esc(c.s)}</p></div></div><span class="stamp">Exposed</span></div><p style="margin-top:12px">Embarrassing, but not proof. ${V.rules===2?`Next search, everyone sees what ${esc(p.name)} finds.`:`${esc(p.name)} sits out the next search.`}</p>`:`<h2>Nobody in the hot seat</h2><p>${V.via==='F'?`${esc(nm(V.trial.who))} talked their way out of it.`:'The vote was tied, so nobody goes on trial.'}</p>`}
   <h3>The votes</h3>${tallyBars(V.lastVotes)}<div class="push">${isHost()?`<button class="btn" id="nx">On to round ${V.round+1}</button>`:`<p style="text-align:center">Waiting for ${esc(nm(0))} to go on.</p>`}</div>`);
   on('nx',()=>{const f=V.phase+V.round;reset();run(()=>send('next',{from:f}))});
 }
@@ -767,14 +855,16 @@ function awards(){
   const s=top(good,sc);if(s.length&&s.length<4)a.push(['Sharpest detective',s,'kept pointing at the real murderer']);
   const u=top(good,ag);if(u.length&&u.length<3)a.push(['Most wrongly accused',u,`took ${ag(u[0])} vote${ag(u[0])>1?'s':''} and did nothing`]);
   const t=good.filter(i=>V.trust[i]===V.killer);if(t.length&&t.length<5)a.push(['Worst judge of character',t,'trusted the murderer most']);
+  const slick=[...new Set(V.acquit||[])];if(slick.length)a.push(['Smoothest talker',slick,slick.includes(V.killer)?(slick.length>1?'talked their way out of a trial, and one of them really did it':'talked their way out of it, and really did it'):'talked their way out of a trial']);
   const lie=ag(V.killer);if(!lie)a.push(['Perfect poker face',[V.killer],'never got a single vote']);
   return a.map(([t,w,x])=>`<div class="who" style="align-items:center"><span style="white-space:normal;line-height:1.2;padding:4px 0"><h3>${t}</h3>${esc(list(w.map(nm)))} ${x}</span></div>`).join('');
 }
 function over(){
   const k=V.players[V.killer],K=kase(),good=V.win==='D';
   set('over',`<h1>${good?'The detectives win':'The murderer wins'}</h1><div class="paper"><div class="row"><div class="fix" style="width:110px;flex:none">${face(k.char,k.traits[2],'evil')}</div><div><h2>${esc(nm(V.killer))}</h2><p>${esc(CHARS[k.char].n)}, murderer${V.helpers.length?`. Helped by ${esc(list(V.helpers.map(nm)))}`:''}</p></div></div>${traitLine(k)}</div>
-  <h3>Awards</h3><div class="names">${awards()}</div><h3>The fake clues</h3><div class="names">${V.truth.map(l=>{const r=l.clues.findIndex(c=>c.fake);return r<0?`<div class="note" style="color:var(--ink)"><div>Round ${l.round}: none, the murderer was in the hot seat.</div></div>`:`<div style="color:var(--ink)">${note({...l.clues[r],fake:false,room:r,round:l.round})}</div>`}).join('')}</div>
+  <button class="link" id="cf">Watch the confession</button><h3>Awards</h3><div class="names">${awards()}</div><h3>The fake clues</h3><div class="names">${V.truth.map(l=>{const q=l.clues.map((c,r)=>c.fake?r:-1).filter(r=>r>=0);return q.length?q.map(r=>`<div style="color:var(--ink)">${note({...l.clues[r],fake:false,room:r,round:l.round})}</div>`).join(''):`<div class="note" style="color:var(--ink)"><div>Round ${l.round}: none.</div></div>`}).join('')}</div>
   <h3>Final vote</h3>${tallyBars(V.lastVotes)}<div class="push">${isHost()?'<button class="btn" id="ag">Play a new case</button><button class="btn alt" id="lb">Change who\'s playing</button>':`<p style="text-align:center">${esc(nm(0))} can start a new case.</p>`}</div>`);
+  on('cf',()=>playStory(ending(good)));
   on('ag',()=>{reset();run(()=>send('start'))});
   on('lb',()=>{reset();if(one()){names=V.players.map(p=>p.name);while(names.length<4)names.push('');LS.set('names',names);LS.set('one',null);G=V=null;mode='setup';draw()}else run(()=>send('lobby'))});
 }
