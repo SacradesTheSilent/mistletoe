@@ -269,6 +269,8 @@ function act(g,i,a,v={}){
       if(g.round===ROUNDS&&g.freed&&g.freed.includes(v.who))fail('They were already let go.');
       if(g.round<ROUNDS&&v.pick!=null)takePick(g,i,v.pick);
       g.votes[i]=v.who;
+      /* On one shared phone the murderer frames whoever they accuse, so they never need an extra screen. */
+      if(g.code==='ONE'&&i===g.killer&&!g.helpers.includes(v.who))g.frame=v.who;
     }
     else if(a==='judge'&&g.phase==='trial')g.trial.votes[i]=!v.free;
     else fail('Too late, the game moved on.');
@@ -687,7 +689,7 @@ function rules(){sheet(`<h2>How to play</h2><ol class="rules">
  <li>Vote. The top suspect goes on <b>trial</b> and defends themselves: give an alibi, blame someone, or beg. Then everyone else votes guilty or let them go. A tie lets them go.</li>
  <li>If you're found guilty in rounds 1 or 2, an embarrassing secret comes out, and whatever you find in the next search is shown to <b>everyone</b>. You still get to play.</li>
  <li>In round 3, a guilty verdict is final. If the suspect talks their way out, you vote one last time and can't pick them. Name the murderer and the detectives win. Otherwise the murderer escapes.</li>
- <li><b>Murderers:</b> tap Me during the talk or the trial to choose who to frame and which room to hide the fake clue in.</li></ol>`)}
+ <li><b>Murderers:</b> tap Me during the talk or the trial to choose who to frame and which room to hide the fake clue in. On one shared phone, you frame whoever you vote for.</li></ol>`)}
 function menu(){
   const {s,c}=sheet(`<h2>Menu</h2><button class="btn alt" id="a">How to play</button><button class="btn alt" id="b">Sound is ${mute?'off':'on'}</button>${V&&V.phase!=='lobby'&&isHost()&&V.pending.length?`<button class="btn alt" id="d">Go on without ${V.pending.length} still deciding</button>`:''}<button class="btn kill" id="e">${one()?'End this game':'Leave this game'}</button>`);
   s.querySelector('#a').onclick=()=>{c();rules()};
@@ -732,7 +734,7 @@ function lobby(){
 
 function roleBack(v){
   const p=v.players[v.me],c=CHARS[p.char],R=v.role;
-  const txt=R==='K'?`Don't get caught. You plant fake clues every round.${one()?'':' Tap Me during the talk to plan them.'}${v.helpers.length?` <b>${esc(list(v.helpers.map(nm)))}</b> ${v.helpers.length>1?'are':'is'} secretly on your side.`:''}`:R==='H'?`<b>${esc(nm(v.killer))}</b> is the murderer. Help them get away with it. Lie, distract, blame the cat.`:'You didn\'t do it. Find the clues and work out who did.';
+  const txt=R==='K'?`Don't get caught. You plant fake clues every round.${one()?' They frame whoever you vote for.':' Tap Me during the talk to plan them.'}${v.helpers.length?` <b>${esc(list(v.helpers.map(nm)))}</b> ${v.helpers.length>1?'are':'is'} secretly on your side.`:''}`:R==='H'?`<b>${esc(nm(v.killer))}</b> is the murderer. Help them get away with it. Lie, distract, blame the cat.`:'You didn\'t do it. Find the clues and work out who did.';
   return `<div class="side backs" style="transform:none"><div class="top">${face(p.char,p.traits[2],R==='K'?'evil':'')}<div><h2>${esc(c.n)}</h2><p>${c.j}</p></div></div><div class="banner ${R}"><h2>${R==='K'?'You are the murderer':R==='H'?'You are the accomplice':'You are innocent'}</h2><p>${txt}</p></div><b>Everyone can see your</b>${traitLine(p)}<p><b>Why you look guilty:</b> ${fill(c.m)}</p></div>`;
 }
 /* Private turns. On one phone this includes the "pass it to" screen; on your own phone it waits for the others. */
@@ -761,17 +763,10 @@ function suspectPick(v,title,sub,btn){
   return `<h2>${title}</h2><p>${sub}</p>${pickGrid(sel,off)}<div class="push"><button class="btn" id="ok" ${sel==null?'disabled':''}>${sel==null?'Pick someone':`${btn} ${esc(nm(sel))}`}</button></div>`;
 }
 const bindPick=(f,b='#ok')=>m.querySelectorAll('.grid [data-s]').forEach(x=>x.onclick=()=>{SFX.tap();f(+x.dataset.s);draw()});
-/* Everybody makes the same kind of pick, so nobody can tell who the murderer is by how long they hold the phone. */
-const second=v=>v.role==='K'?['Who do you want to frame?','Your next fake clue will point at them, or clear you.','Frame']:['Who do you trust most?','Just for fun. We\'ll see how good your instincts are at the end.','Trust'];
 function roleTurn(v){
-  if(step===0){
     set('role'+who(),`<button class="flip ${flipped?'on':''}" id="fl" aria-label="Flip your card"><div><div class="side front"><h2>${esc(nm(who()))}<br>Tap to flip</h2><p style="background:var(--spruce);padding:4px 10px;border-radius:8px">Make sure nobody can see</p></div>${roleBack(v).replace('style="transform:none"','')}</div></button><div class="push"><button class="btn" id="ok" ${flipped?'':'disabled'}>I've got it</button></div>`);
     on('fl',e=>{if(flipped)return;flipped=true;e.classList.add('on');$('#ok').disabled=false;SFX.bells()});
-    on('ok',()=>{if(!one())return run(async()=>{await send('role',{});next()});step=1;draw()});
-  }else{
-    const s=second(v);set('rolep'+who(),suspectPick(v,...s));bindPick(i=>sel=i);
-    on('ok',()=>{const p=sel;run(async()=>{await send('role',{pick:p});next()})});
-  }
+    on('ok',()=>{run(async()=>{await send('role',{});next()})});
 }
 function searchTurn(v){
   const K=kase();
@@ -790,11 +785,9 @@ function searchTurn(v){
 }
 function voteTurn(v){
   const last=V.round===3;
-  if(step===0){
     set('vote'+V.round+V.freed.length+who(),suspectPick({role:'D'},last?'Who did it?':'Who looks guilty?',last?(V.freed.length?`${esc(nm(V.freed[0]))} walked free. This vote is final.`:'The top suspect goes on trial. A tie lets the murderer go.'):'The top suspect goes on trial and has to defend themselves.','Accuse')+(v.notes.length?`<h3>Your clues</h3><div class="names">${v.notes.map(note).join('')}</div>`:''));
     bindPick(i=>sel=i);
-    on('ok',()=>{acc=sel;sel=null;if(last||!one())fire({who:acc});else{step=1;draw()}});
-  }else{const s=second(v);set('votep'+V.round+who(),suspectPick(v,...s));bindPick(i=>sel=i);on('ok',()=>fire({who:acc,pick:sel}))}
+    on('ok',()=>{acc=sel;sel=null;fire({who:acc})});
 }
 const fire=v=>run(async()=>{await send('vote',v);next()});
 
